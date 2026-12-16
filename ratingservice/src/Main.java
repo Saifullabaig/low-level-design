@@ -4,8 +4,8 @@ import java.util.List;
 public class Main {
     public static void main(String[] args) {
 
-        User user1 = new User("saif", "abc@gmail.com", UserRole.USER);
-        User user2 = new User("abc", "xyz@gmail.com", UserRole.USER);
+        User user1 = new User("alice", "alice@example.com", UserRole.USER);
+        User user2 = new User("bob", "bob@example.com", UserRole.USER);
 
         String desc1 = "What is Java?";
         List<Answer> answerList1 = new ArrayList<>();
