@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.saifullabaig.lld</groupId>
+    <artifactId>low-level-design</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>low-level-design</name>
+    <description>Low-level design (object-oriented design) solutions in Java</description>
+
+    <modules>
+        <module>atm</module>
+        <module>carrentalsystem</module>
+        <module>coffeevendingmachine</module>
+        <module>hotelmanagement</module>
+        <module>inmemorydatabase</module>
+        <module>loggingframework</module>
+        <module>maxheap</module>
+        <module>movieticketbookingsystem</module>
+        <module>parkinglot</module>
+        <module>ratingservice</module>
+        <module>taskmanagementsystem</module>
+        <module>trafficsignalsystem</module>
+        <module>vendingmachine</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <!-- Every module keeps its original IntelliJ-style layout: sources live directly in <module>/src -->
+        <sourceDirectory>src</sourceDirectory>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
