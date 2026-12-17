@@ -2,6 +2,10 @@ package loggingframework;
 
 import loggingframework.logappender.LogAppender;
 
+/**
+ * Mutable pair of the minimum {@link LogLevel} and the
+ * {@link LogAppender} (destination) used by {@link Logger}.
+ */
 public class LoggerConfig {
     private LogLevel logLevel;
     private LogAppender logAppender;
