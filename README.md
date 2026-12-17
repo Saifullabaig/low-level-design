@@ -1,91 +1,175 @@
 # Low-Level Design in Java
 
-Object-oriented designs for common low-level design (LLD) interview problems, written in plain Java with no external dependencies. Each system is a self-contained Maven module with a runnable demo.
+Twelve classic LLD interview systems (ATM, parking lot, vending machine and friends), each one a small Maven module in plain Java with a runnable demo.
 
-## Systems
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
+![Maven](https://img.shields.io/badge/Maven-multi--module-C71A36?logo=apachemaven)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Status](https://img.shields.io/badge/status-interview%20prep-blue)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-| System | Key classes | Design patterns used | Concurrency notes |
-|---|---|---|---|
-| [ATM](atm) | `ATM`, `BankingService`, `Account`, `Transaction`, `CashDispenser` | Command (`Transaction.execute()` with `WithdrawalTransaction` / `DepositTransaction`) | `ConcurrentHashMap` of accounts, `synchronized` cash dispensing, `AtomicLong` transaction IDs |
-| [Car Rental System](carrentalsystem) | `RentalSystem`, `Car`, `Reservation`, `Customer`, `PaymentProcessor` | Singleton, Strategy (`PaymentProcessor`: credit card / PayPal) | `ConcurrentHashMap` stores; `synchronized` make/cancel reservation |
-| [Coffee Vending Machine](coffeevendingmachine) | `CoffeeMachine`, `Coffee`, `Ingredient`, `Payment` | Singleton (eager) | `synchronized` select/dispense; `synchronized` ingredient updates |
-| [Hotel Management](hotelmanagement) | `HotelManagementSystem`, `Room`, `Reservation`, `Guest`, `Payment` | Singleton, Strategy (`Payment`: card / cash), enum-driven room lifecycle | `synchronized` book / check-in / check-out; `Room` guards its own state transitions |
-| [In-Memory Database](inmemorydatabase) | `DatabaseManager`, `Database`, `Table`, `Row` | Composition hierarchy (manager → database → table → row) | Not thread-safe (plain `HashMap`) |
-| [Logging Framework](loggingframework) | `Logger`, `LoggerConfig`, `LogLevel`, `LogMessage`, `LogAppender` | Singleton (eager), Strategy (`LogAppender`: console / file / database) | Eager singleton initialisation is thread-safe; appenders are not synchronized |
-| [Movie Ticket Booking](movieticketbookingsystem) | `MovieTicketBookingSystem`, `Show`, `Seat`, `Booking`, `Theater` | Singleton | `synchronized` book / confirm / cancel prevents double-booking; `ConcurrentHashMap` stores; `AtomicLong` booking IDs |
-| [Parking Lot](parkinglot) | `ParkingLot`, `Level`, `ParkingSpot`, `Vehicle` (+ `Car`, `MotorCycle`, `Truck`) | Singleton, inheritance-based vehicle hierarchy | `synchronized` park/unpark at level and spot granularity |
-| [Rating Service](ratingservice) | `RatingService`, `Survey`, `Question`, `Answer`, `SurveyResponse` | Plain domain model (weighted answers → ratings) | `ConcurrentHashMap` for assignments and responses |
-| [Task Management System](taskmanagementsystem) | `TaskManager`, `Task`, `User`, `TaskStatus` | Singleton | `ConcurrentHashMap` + `CopyOnWriteArrayList` per user; per-task `synchronized` updates |
-| [Traffic Signal System](trafficsignalsystem) | `TrafficController`, `TrafficLight`, `Road`, `Signal` | Singleton; Observer hook stubbed (`notifyObservers()` placeholder) | One thread per road cycles RED → YELLOW → GREEN; `synchronized` signal change |
-| [Vending Machine](vendingmachine) | `VendingMachine`, `VendingMachineState`, `Inventory`, `Product`, `Coin`, `Note` | State (`IdleState`, `ReadyState`, `DispenseState`, `ReturnChangeState`), Singleton | `ConcurrentHashMap` inventory; machine state itself is not synchronized |
+I built these in 2024 while preparing for backend interviews, where "design a parking lot" type questions come up a lot. Each module is the answer I'd sketch on a whiteboard, turned into code that compiles and runs: the classes, the pattern that holds them together, and some thought about what happens when two threads hit it at once.
 
-Supporting data structure: [`maxheap`](maxheap) is an array-backed max-heap (insert, delete-at-index, sift up/down). It is not a system design but is kept as a reference implementation.
+They're interview-sized on purpose, so they aren't production systems. I've gone back through every class and added Javadoc, and wherever a design has a known gap (no balance check in the ATM, car-only parking spots, that kind of thing) there's a `NOTE:` comment saying so. Run `grep -rn "NOTE:" --include='*.java' .` to see the full list.
 
-## Build and run
+## The systems
 
-Requires JDK 17+ and Maven 3.6+.
+| System | Patterns | The interesting bit |
+| --- | --- | --- |
+| [ATM](atm) | Command | Withdrawals and deposits are `Transaction` objects with an `execute()` method, and `CashDispenser` is `synchronized` so two withdrawals can't both take the last of the cash. |
+| [Car Rental System](carrentalsystem) | Singleton, Strategy | `makeReservation` rejects a booking whose dates overlap an existing one, and payment is a swappable `PaymentProcessor` (credit card or PayPal). |
+| [Coffee Vending Machine](coffeevendingmachine) | Singleton (eager) | Each drink is a recipe of `Ingredient` to quantity, and dispensing raises a low-inventory alert when stock drops below a threshold. |
+| [Hotel Management](hotelmanagement) | Singleton, Strategy | Rooms move `AVAILABLE → BOOKED → OCCUPIED → AVAILABLE`, and `Room` itself throws `IllegalStateException` on an invalid transition. |
+| [In-Memory Database](inmemorydatabase) | Composition | A manager, database, table, row hierarchy with CRUD and created/updated timestamps on each row. Domain model only for now. |
+| [Logging Framework](loggingframework) | Singleton, Strategy | Swapping `LoggerConfig` at runtime changes both the level filter and the destination (console, file or a simulated database). |
+| [Movie Ticket Booking](movieticketbookingsystem) | Singleton | `bookTickets` checks every requested seat before marking any of them, so a booking is all or nothing. Domain model only for now. |
+| [Parking Lot](parkinglot) | Singleton | Locking happens per level and per spot instead of on the whole lot, so a park or unpark only holds one floor at a time. |
+| [Rating Service](ratingservice) | Plain domain model | Survey answers carry weights, which roll up into a per-user rating, an overall average and a per-question average. |
+| [Task Management System](taskmanagementsystem) | Singleton | Each user's tasks sit in a `CopyOnWriteArrayList`, which suits a workload that reads (search, filter, history) far more than it writes. |
+| [Traffic Signal System](trafficsignalsystem) | Singleton, Observer (stub) | Every road cycles its light on its own thread, and the controller can force a road to green for an emergency vehicle. |
+| [Vending Machine](vendingmachine) | State, Singleton | The textbook State pattern: four state classes decide what each button does, so the machine itself has no `if (state == ...)` chains. |
 
-```bash
-mvn -q compile                       # compiles every module into <module>/target/classes
+There's also [`maxheap`](maxheap), an array-backed max-heap with insert and delete-at-index. It isn't a system design, I just kept it as a reference implementation.
+
+## Two designs up close
+
+### Vending machine (State pattern)
+
+`VendingMachine` holds one instance of each state and forwards every call (`selectProduct`, `insertCoin`, `dispenseProduct`, ...) to whichever state is current. Each state either does the work and moves the machine on, or prints why the action isn't allowed yet.
+
+```mermaid
+classDiagram
+    class VendingMachineState {
+        <<interface>>
+        +selectProduct(Product)
+        +insertCoin(Coin)
+        +insertNote(Note)
+        +dispenseProduct()
+        +returnChange()
+    }
+    class VendingMachine {
+        -VendingMachineState currentState
+        -Product selectedProduct
+        -double totalPayment
+        +getInstance() VendingMachine
+    }
+    VendingMachineState <|.. IdleState
+    VendingMachineState <|.. ReadyState
+    VendingMachineState <|.. DispenseState
+    VendingMachineState <|.. ReturnChangeState
+    VendingMachine o-- VendingMachineState : current state
+    VendingMachine *-- Inventory
+    Inventory o-- Product
 ```
 
-Run a demo by putting that module's classes on the classpath. All demos use a `Main` class in the default package, except the logging framework, which is packaged:
+The happy path through the states looks like this:
 
-```bash
-java -cp vendingmachine/target/classes Main
-java -cp parkinglot/target/classes Main
-java -cp loggingframework/target/classes loggingframework.Main
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Ready : product selected and in stock
+    Ready --> Dispense : enough money inserted
+    Ready --> Idle : returnChange (cancel)
+    Dispense --> ReturnChange : product dispensed
+    ReturnChange --> Idle : change returned
 ```
 
-Build a single module with `mvn -q compile -pl <module>`.
+### Parking lot
 
-Notes on specific demos:
+A singleton `ParkingLot` owns a list of `Level`s, and each level owns its `ParkingSpot`s. Parking walks the levels until one finds a free spot that matches the vehicle type. `Level.parkVehicle` and the spot methods are `synchronized`, so the lock is held only for the floor being searched.
 
-- `trafficsignalsystem` starts non-terminating signal threads; stop it with Ctrl+C.
-- `loggingframework` switches to a `FileAppender` partway through and writes `app.log` in the working directory (ignored by git).
-- `inmemorydatabase` and `movieticketbookingsystem` currently contain the domain model only; their `Main` does not exercise it yet.
-
-## Repository layout
-
+```mermaid
+classDiagram
+    class ParkingLot {
+        -List~Level~ levels
+        +getInstance() ParkingLot
+        +addLevel(Level)
+        +parkVehicle(Vehicle) boolean
+        +unparkVehicle(Vehicle) boolean
+    }
+    class Level {
+        -int floor
+        -List~ParkingSpot~ parkingSpots
+        +parkVehicle(Vehicle) boolean
+        +unparkVehicle(Vehicle) boolean
+    }
+    class ParkingSpot {
+        -int spotNumber
+        -VehicleType vehicleType
+        -Vehicle parkedVehicle
+        +isAvailable() boolean
+    }
+    class Vehicle {
+        <<abstract>>
+        #String licensePlate
+        #VehicleType type
+    }
+    class VehicleType {
+        <<enumeration>>
+        CAR
+        MOTORCYCLE
+        TRUCK
+    }
+    ParkingLot "1" *-- "many" Level
+    Level "1" *-- "many" ParkingSpot
+    ParkingSpot --> Vehicle : parked
+    Vehicle <|-- Car
+    Vehicle <|-- MotorCycle
+    Vehicle <|-- Truck
+    Vehicle --> VehicleType
 ```
+
+One honest caveat: every `ParkingSpot` is created as a car spot, so the demo truck gets turned away. Supporting mixed spot types is the obvious next step.
+
+## Running a demo
+
+You need JDK 17+ and Maven 3.6+.
+
+1. Compile every module (classes land in `<module>/target/classes`):
+
+   ```bash
+   mvn -q compile
+   ```
+
+2. Run a module's `Main`. All of them sit in the default package except the logging framework:
+
+   ```bash
+   java -cp vendingmachine/target/classes Main
+   java -cp parkinglot/target/classes Main
+   java -cp loggingframework/target/classes loggingframework.Main
+   ```
+
+   Swap in any module name from the table. To build just one, use `mvn -q compile -pl <module>`.
+
+A few demos behave differently:
+
+- `trafficsignalsystem` starts signal threads that never stop, so end it with Ctrl+C.
+- `loggingframework` switches to a `FileAppender` halfway through and writes `app.log` in the working directory (git ignores it).
+- `inmemorydatabase` and `movieticketbookingsystem` only print a greeting. Their domain models are there, but `Main` doesn't drive them yet.
+
+## Project structure
+
+```text
 .
-├── pom.xml                  # parent POM (Java 17, lists all modules)
-├── <module>/
-│   ├── pom.xml              # inherits from parent; sources read from src/
-│   └── src/                 # Java sources (default package unless noted)
-├── LICENSE
-└── README.md
+├── pom.xml            # parent POM: Java 17, lists all 13 modules
+├── atm/
+│   ├── pom.xml        # inherits from the parent
+│   └── src/           # sources, default package unless noted
+├── parkinglot/
+│   └── src/
+│       └── vehicletype/   # Vehicle, Car, MotorCycle, Truck, VehicleType
+├── ...                # one folder per system, same shape
+└── maxheap/
 ```
 
-Modules keep the flat `src/` layout they were written in; the parent POM sets `sourceDirectory` to `src` instead of the Maven default `src/main/java`.
+The modules keep the flat `src/` layout I first wrote them in. Rather than move every file, the parent POM points `sourceDirectory` at `src` instead of Maven's default `src/main/java`.
 
-## Module notes
+## Things I'd improve
 
-**ATM** - `ATM` coordinates a `BankingService` and a `CashDispenser`. Withdrawals and deposits are modelled as `Transaction` subclasses that the banking service executes. Card/PIN authentication is a stub, and balances are not checked before debit.
-
-**Car Rental System** - `RentalSystem` holds cars and reservations, searches by make/model, detects overlapping date ranges before reserving, and charges through a pluggable `PaymentProcessor`. Search currently filters on an availability flag rather than the requested dates.
-
-**Coffee Vending Machine** - The menu (espresso, cappuccino, latte) is defined as recipes mapping `Ingredient` to quantity. Dispensing validates payment and stock, deducts ingredients, returns change and raises a low-inventory alert below a threshold.
-
-**Hotel Management** - Rooms move through `AVAILABLE → BOOKED → OCCUPIED → AVAILABLE`, with invalid transitions rejected by `IllegalStateException`. Check-out computes nights times rate and charges via a `Payment` strategy.
-
-**In-Memory Database** - `DatabaseManager` creates and drops databases; each `Database` manages named `Table`s, and each table stores `Row`s keyed by a primary key with insert, read, update and delete plus created/updated timestamps.
-
-**Logging Framework** - A singleton `Logger` filters messages by `LogLevel` (DEBUG to FATAL) and hands them to the configured `LogAppender`. Changing `LoggerConfig` at runtime swaps both level and destination.
-
-**Movie Ticket Booking** - Shows own a seat map; booking checks every requested seat is available, marks them booked and creates a `PENDING` booking that can be confirmed or cancelled (cancellation releases the seats). Each `Seat` carries its own `SeatType` and price, and the booking total is the sum of seat prices.
-
-**Parking Lot** - A multi-level lot; each `Level` scans its `ParkingSpot`s for a free spot matching the vehicle type. All spots are currently created as car spots, so the demo truck is turned away.
-
-**Rating Service** - Users are assigned a `Survey` of weighted multiple-choice `Question`s. Responses produce a per-user rating, an overall average and a per-question average. Answers are simulated in code rather than read from input.
-
-**Task Management System** - Create, update, delete, keyword-search and filter tasks (by status, due-date range and priority), mark them complete, and view a user's task history. Reassigning a task moves it between users' lists.
-
-**Traffic Signal System** - Each `Road` owns a `TrafficLight` with configurable red/yellow/green durations; the controller cycles every light on its own thread and can force a road to green for emergencies.
-
-**Vending Machine** - A textbook State pattern: each state class decides how to react to `selectProduct`, `insertCoin`/`insertNote`, `dispenseProduct` and `returnChange`, and transitions the machine to the next state.
-
-**Max Heap** - Fixed-capacity array heap with parent/child index arithmetic, `fixHeapAbove` on insert and either sift-up or sift-down when deleting an arbitrary index.
+- Add JUnit tests per module. Right now each demo is the only check, and the `NOTE:` comments mark the edge cases a test suite should pin down first.
+- Give the parking lot real spot types (compact, large, motorcycle) and a fee calculator.
+- Wire up `Main` for the in-memory database and movie booking modules.
+- Replace the stubbed `notifyObservers()` in the traffic signal system with a real Observer.
 
 ## License
 
