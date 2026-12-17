@@ -1,5 +1,9 @@
 import java.time.LocalDate;
 
+/**
+ * Demo scenario for the hotel module: registers guests and rooms, then books, checks in,
+ * checks out and finally attempts to cancel one reservation.
+ */
 public class HotelManagementSystemDemo {
     public static void run() {
         HotelManagementSystem hotelManagementSystem = HotelManagementSystem.getInstance();
@@ -35,7 +39,8 @@ public class HotelManagementSystemDemo {
         hotelManagementSystem.checkOut(reservation1.getId(), payment);
         System.out.println("Checked out: " + reservation1.getId());
 
-        // Cancel a reservation
+        // Cancel a reservation. NOTE: check-out already removed this reservation, so this
+        // call is a silent no-op; it does not demonstrate a real cancellation.
         hotelManagementSystem.cancelReservation(reservation1.getId());
         System.out.println("Reservation cancelled: " + reservation1.getId());
     }

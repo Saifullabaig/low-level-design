@@ -1,3 +1,4 @@
+/** A hotel guest. Immutable; registered with and looked up by ID in {@link HotelManagementSystem}. */
 public class Guest {
     private final String id;
     private final String name;

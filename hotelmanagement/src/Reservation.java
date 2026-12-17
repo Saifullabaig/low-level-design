@@ -1,5 +1,12 @@
 import java.time.LocalDate;
 
+/**
+ * A guest's booking of a room for a date range.
+ *
+ * <p>Created {@link ReservationStatus#CONFIRMED} by
+ * {@link HotelManagementSystem#bookRoom}; the only status change it supports is
+ * {@link #cancel()}.
+ */
 public class Reservation {
     private final String id;
     private final Guest guest;
@@ -17,6 +24,17 @@ public class Reservation {
         this.status = ReservationStatus.CONFIRMED;
     }
 
+    /**
+     * Cancels a confirmed reservation and releases its room.
+     *
+     * <p>NOTE: the room is released via {@link Room#checkOut()}, which only accepts an
+     * {@code OCCUPIED} room. Cancelling a reservation whose guest has not yet checked in
+     * (room still {@code BOOKED}) therefore throws {@link IllegalStateException} from the
+     * room, after this reservation has already been marked {@code CANCELLED}.
+     *
+     * @throws IllegalStateException if the reservation is not confirmed, or if the room is
+     *         not occupied (see note)
+     */
     public synchronized void cancel(){
         if(status == ReservationStatus.CONFIRMED){
             status = ReservationStatus.CANCELLED;
