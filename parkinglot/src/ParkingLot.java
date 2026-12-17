@@ -3,6 +3,15 @@ import vehicletype.Vehicle;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The parking lot as a whole: an ordered list of {@link Level}s, tried from first to last
+ * when parking.
+ *
+ * <p>Pattern: lazily initialised Singleton ({@code synchronized} {@link #getInstance()}).
+ *
+ * <p>Thread-safety: locking is delegated to each {@link Level}. The level list is a plain
+ * {@link ArrayList}, so levels should be added before the lot is used concurrently.
+ */
 public class ParkingLot {
     private static ParkingLot instance;
     private final List<Level> levels;
@@ -21,6 +30,12 @@ public class ParkingLot {
     public void addLevel(Level level){
         levels.add(level);
     }
+    /**
+     * Parks the vehicle on the first level with a free matching spot.
+     *
+     * @param vehicle the vehicle to park
+     * @return {@code true} if parked, {@code false} if the lot is full for that vehicle type
+     */
     public boolean parkVehicle(Vehicle vehicle){
         for(Level level: levels){
             if(level.parkVehicle(vehicle)){
@@ -29,6 +44,12 @@ public class ParkingLot {
         }
         return false;
     }
+    /**
+     * Removes the vehicle from whichever level it is parked on.
+     *
+     * @param vehicle the vehicle leaving
+     * @return {@code true} if the vehicle was found and removed
+     */
     public boolean unparkVehicle(Vehicle vehicle){
         for(Level level: levels){
             if(level.unparkVehicle(vehicle)){
