@@ -1,3 +1,7 @@
+/**
+ * Demo scenario for the ATM module: creates two accounts, checks a balance, withdraws from
+ * one account and deposits into the other.
+ */
 public class ATMDemo {
     public static void run() {
         BankingService bankingService = new BankingService();

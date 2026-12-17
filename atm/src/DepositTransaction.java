@@ -1,3 +1,6 @@
+/**
+ * Concrete Command that credits the account by the transaction amount.
+ */
 public class DepositTransaction extends Transaction{
 
     public DepositTransaction(String transactionId, Account account, double amount){
