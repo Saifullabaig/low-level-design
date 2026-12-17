@@ -1,3 +1,4 @@
+/** Demo for the max-heap: inserts eight values, prints the array, deletes index 1 and prints again. */
 public class Main {
     public static void main(String[] args) {
         Heap heap = new Heap(10);
