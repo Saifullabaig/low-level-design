@@ -1,5 +1,12 @@
 import java.util.Map;
 
+/**
+ * A menu item: a drink name, its price and its recipe.
+ *
+ * <p>The recipe maps each {@link Ingredient} to the units consumed per cup. The map holds the
+ * machine's shared {@code Ingredient} instances, so dispensing a coffee decrements the
+ * machine's stock directly.
+ */
 public class Coffee {
     private final String name;
     private final double price;

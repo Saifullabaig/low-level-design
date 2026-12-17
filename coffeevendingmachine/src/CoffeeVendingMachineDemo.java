@@ -1,3 +1,6 @@
+/**
+ * Demo scenario for the coffee machine: prints the menu and buys one of each drink.
+ */
 public class CoffeeVendingMachineDemo {
     public static void run() {
         CoffeeMachine coffeeMachine = CoffeeMachine.getInstance();

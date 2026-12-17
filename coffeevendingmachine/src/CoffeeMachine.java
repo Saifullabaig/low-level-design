@@ -3,6 +3,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The coffee vending machine: owns the menu and the ingredient stock, validates payment and
+ * dispenses drinks.
+ *
+ * <p>Pattern: eagerly initialised Singleton. The instance is created during class loading,
+ * which the JVM guarantees is thread-safe, so {@link #getInstance()} needs no locking.
+ *
+ * <p>Collaborators: {@link Coffee} (menu items and recipes), {@link Ingredient} (stock),
+ * {@link Payment} (amount tendered).
+ *
+ * <p>Thread-safety: {@link #selectCoffee} and {@link #dispenseCoffee} are
+ * {@code synchronized}, so the check-stock-then-deduct sequence in a dispense is atomic and
+ * two customers cannot both consume the last units of an ingredient.
+ */
 public class CoffeeMachine {
     private static final CoffeeMachine instance = new CoffeeMachine();
     private final List<Coffee> coffeeMenu;
@@ -18,6 +32,7 @@ public class CoffeeMachine {
     public static CoffeeMachine getInstance(){
         return instance;
     }
+    /** Builds the fixed menu. Must run after {@link #initializeIngredients()}. */
     private void initializeCoffeeMenu(){
         Map<Ingredient, Integer> espressoRecipe = new HashMap<>();
         espressoRecipe.put(ingredients.get("Coffee"), 1);
@@ -48,6 +63,12 @@ public class CoffeeMachine {
             System.out.println(coffee.getName() + " - $" + coffee.getPrice());
         }
     }
+    /**
+     * Looks up a drink on the menu by name (case-insensitive).
+     *
+     * @param coffeeName the drink name
+     * @return the matching menu item, or {@code null} if it is not on the menu
+     */
     public synchronized Coffee selectCoffee(String coffeeName){
         for(Coffee coffee: coffeeMenu){
             if(coffee.getName().equalsIgnoreCase(coffeeName)){
@@ -56,6 +77,19 @@ public class CoffeeMachine {
         }
         return null;
     }
+    /**
+     * Makes {@code coffee} if the payment covers its price and every ingredient is in stock,
+     * deducting the recipe from inventory and reporting any change due.
+     *
+     * <p>Failures (insufficient payment or ingredients) are reported on standard output
+     * rather than thrown; no stock is consumed in that case.
+     *
+     * <p>NOTE: passing {@code null} (for example the result of {@link #selectCoffee} for an
+     * unknown drink) throws {@link NullPointerException}.
+     *
+     * @param coffee the drink to make
+     * @param payment the amount tendered
+     */
     public synchronized void dispenseCoffee(Coffee coffee, Payment payment){
         if(payment.getAmount() >= coffee.getPrice()){
             if(hasEnoughIngredients(coffee)){
@@ -84,6 +118,10 @@ public class CoffeeMachine {
         return true;
     }
 
+    /**
+     * Deducts the recipe from stock and prints a low-inventory alert for any ingredient that
+     * drops below 3 units.
+     */
     private void updateIngredients(Coffee coffee){
         for(Map.Entry<Ingredient, Integer> entry: coffee.getRecipe().entrySet()){
             Ingredient ingredient = entry.getKey();
