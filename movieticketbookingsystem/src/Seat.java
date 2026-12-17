@@ -1,3 +1,11 @@
+/**
+ * A seat in a show's seat map, with its own {@link SeatType}, price and
+ * {@link SeatStatus}.
+ *
+ * <p>Seats are per show: the same physical seat in two shows is two {@code Seat} objects, so
+ * booking one show never affects another. Status is changed only by
+ * {@link MovieTicketBookingSystem}'s {@code synchronized} methods.
+ */
 public class Seat {
     private final String id;
     private final int row;

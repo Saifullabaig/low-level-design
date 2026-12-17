@@ -1,6 +1,10 @@
 import java.time.LocalDateTime;
 import java.util.Map;
 
+/**
+ * A screening of a {@link Movie} in a {@link Theater} at a given time, owning the seat map
+ * (seat ID to {@link Seat}) that bookings are made against.
+ */
 public class Show {
     private final String id;
     private final Movie movie;

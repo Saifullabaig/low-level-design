@@ -1,3 +1,4 @@
+/** A film that can be scheduled as one or more {@link Show}s. Immutable. */
 public class Movie {
     private final String id;
     private final String title;

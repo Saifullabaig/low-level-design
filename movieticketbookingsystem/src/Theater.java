@@ -1,5 +1,6 @@
 import java.util.List;
 
+/** A cinema and the shows scheduled in it. Immutable; not used for booking logic yet. */
 public class Theater {
     private final String id;
     private final String name;

@@ -8,6 +8,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 
+/**
+ * Central service of the movie ticket design: catalogue of movies, theaters and shows, and
+ * the booking workflow (book, confirm, cancel).
+ *
+ * <p>Pattern: lazily initialised Singleton ({@code synchronized} {@link #getInstance()}).
+ *
+ * <p>Thread-safety: {@link #bookTickets}, {@link #confirmBooking} and {@link #cancelBooking}
+ * are {@code synchronized} on this instance, so the check-all-seats-then-mark-booked
+ * sequence is atomic and two users can never book the same seat. Shows and bookings are held
+ * in {@link ConcurrentHashMap}s and booking IDs use an {@link AtomicLong} counter. The movie
+ * and theater lists are plain {@link ArrayList}s and are not safe for concurrent writes.
+ */
 public class MovieTicketBookingSystem {
     private static MovieTicketBookingSystem instance;
     private final List<Movie> movies;
@@ -55,6 +67,19 @@ public class MovieTicketBookingSystem {
         return shows.get(showId);
     }
 
+    /**
+     * Books all of {@code selectedSeats} for {@code show}, or none of them.
+     *
+     * <p>Seats are matched by ID against the show's own seat map, so the caller may pass
+     * {@code Seat} objects from any source. The booking total is the sum of the selected
+     * seats' prices.
+     *
+     * @param user the customer
+     * @param show the show to book
+     * @param selectedSeats the seats requested
+     * @return a {@link BookingStatus#PENDING} booking, or {@code null} if any seat is unknown
+     *         to the show or already booked
+     */
     public synchronized Booking bookTickets(User user, Show show, List<Seat> selectedSeats){
         if(areSeatsAvailable(show, selectedSeats)){
             markSeatsAsBooked(show, selectedSeats);
@@ -66,6 +91,7 @@ public class MovieTicketBookingSystem {
         }
         return null;
     }
+    /** All-or-nothing check: every requested seat must exist in the show and be available. */
     private boolean areSeatsAvailable(Show show, List<Seat> selectedSeats){
         for(Seat seat: selectedSeats){
             Seat showSeat = show.getSeats().get(seat.getId());
@@ -90,6 +116,14 @@ public class MovieTicketBookingSystem {
         return BOOKING_ID_PREFIX + timestamp + String.format("%06d", bookingNumber);
     }
 
+    /**
+     * Moves a pending booking to {@code CONFIRMED}. Unknown IDs and non-pending bookings are
+     * ignored.
+     *
+     * <p>NOTE: payment and confirmation messaging are not implemented.
+     *
+     * @param bookingId the booking to confirm
+     */
     public synchronized void confirmBooking(String bookingId) {
         Booking booking = bookings.get(bookingId);
         if (booking != null && booking.getStatus() == BookingStatus.PENDING) {
@@ -98,6 +132,14 @@ public class MovieTicketBookingSystem {
             // ...
         }
     }
+    /**
+     * Cancels a pending or confirmed booking and releases its seats. Unknown IDs and
+     * already-cancelled bookings are ignored, so cancelling twice is safe.
+     *
+     * <p>NOTE: refunds and notifications are not implemented.
+     *
+     * @param bookingId the booking to cancel
+     */
     public synchronized void cancelBooking(String bookingId) {
         Booking booking = bookings.get(bookingId);
         if (booking != null && booking.getStatus() != BookingStatus.CANCELLED) {
