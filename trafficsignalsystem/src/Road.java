@@ -1,3 +1,4 @@
+/** A road controlled by exactly one {@link TrafficLight}; registered with {@link TrafficController} by ID. */
 public class Road {
     private final String id;
     private final String name;

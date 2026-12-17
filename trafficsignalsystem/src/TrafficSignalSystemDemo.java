@@ -1,4 +1,10 @@
 
+/**
+ * Demo scenario for the traffic signal module: four roads with identical light timings,
+ * cycling started, then an emergency on Broadway.
+ *
+ * <p>The cycling threads are non-daemon and never stop, so the demo runs until killed.
+ */
 public class TrafficSignalSystemDemo {
     public static void run() {
         TrafficController trafficController = TrafficController.getInstance();
