@@ -1,6 +1,10 @@
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Demo scenario for the car rental module: adds three cars, searches for a Camry, reserves it
+ * for three days and pays for the reservation (cancelling it if payment fails).
+ */
 public class CarRentalSystemDemo {
     public static void run() {
         RentalSystem rentalSystem = RentalSystem.getInstance();

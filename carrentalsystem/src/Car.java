@@ -1,3 +1,10 @@
+/**
+ * A rentable car, keyed by its licence plate in {@link RentalSystem}.
+ *
+ * <p>The {@code available} flag is a coarse "currently reserved" marker set by
+ * {@link RentalSystem#makeReservation} and cleared by {@link RentalSystem#cancelReservation}.
+ * It is not date-aware; date overlap is checked separately against existing reservations.
+ */
 public class Car {
     private final String make;
     private final String model;

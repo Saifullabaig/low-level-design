@@ -1,6 +1,11 @@
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
+/**
+ * An immutable booking of one {@link Car} by one {@link Customer} for a date range.
+ *
+ * <p>The total price is fixed at construction time from the car's daily rate.
+ */
 public class Reservation {
     private final String reservationId;
     private final Customer customer;
@@ -18,6 +23,10 @@ public class Reservation {
         this.totalPrice = calculateTotalPrice();
     }
 
+    /**
+     * Daily rate times number of days, counting both start and end dates (so a same-day
+     * rental is charged as one day).
+     */
     private double calculateTotalPrice(){
         long daysRented = ChronoUnit.DAYS.between(startDate, endDate) + 1;
         return car.getRentalPricePerDay() * daysRented;
