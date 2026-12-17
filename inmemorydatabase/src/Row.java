@@ -1,6 +1,14 @@
 import java.util.Date;
 import java.util.HashMap;
 
+/**
+ * A single record: a primary key ({@code rowId}), a column-name to value map, and
+ * created/updated timestamps. The leaf of the
+ * {@code DatabaseManager -> Database -> Table -> Row} hierarchy.
+ *
+ * <p>Columns are schemaless: any column name and any value type may be stored.
+ * {@link #getColumnValueMap()} returns the live map, so callers can mutate the row directly.
+ */
 public class Row {
     private String rowId;
     private HashMap<String, Object> columnValueMap;

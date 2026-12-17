@@ -1,8 +1,22 @@
 import java.util.HashMap;
 
+/**
+ * Root of the in-memory database's composition hierarchy
+ * ({@code DatabaseManager -> Database -> Table -> Row}): creates, looks up and drops
+ * {@link Database}s by name.
+ *
+ * <p>Not thread-safe: databases are stored in a plain {@link HashMap}.
+ */
 public class DatabaseManager {
     private HashMap<String, Database> databaseHashMap;
 
+    /**
+     * Creates a database, or returns the existing one if the name is already taken (a
+     * message is printed in that case; it is not treated as an error).
+     *
+     * @param databaseName the database name
+     * @return the new or existing database with that name
+     */
     public Database createDatabase(String databaseName) {
         if (databaseHashMap.containsKey(databaseName)) {
             System.out.println("A database already exists with this name");

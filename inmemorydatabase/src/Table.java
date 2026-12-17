@@ -1,6 +1,13 @@
 import java.util.Date;
 import java.util.HashMap;
 
+/**
+ * A named table storing {@link Row}s keyed by primary key, with insert, read, update and
+ * delete operations. The third level of the
+ * {@code DatabaseManager -> Database -> Table -> Row} hierarchy.
+ *
+ * <p>Not thread-safe: rows are stored in a plain {@link HashMap}.
+ */
 public class Table {
     private String tableName;
     private HashMap<String, Row> rows;
@@ -12,6 +19,13 @@ public class Table {
         this.createdAt = new Date();
     }
 
+    /**
+     * Inserts a new row. A duplicate primary key is reported on standard output and the
+     * existing row is left untouched.
+     *
+     * @param rowId the primary key
+     * @param columnsMap the row's column values; stored by reference, not copied
+     */
     public void insertEntry(String rowId, HashMap<String, Object> columnsMap){
         if(rows.containsKey(rowId)){
             System.out.println("Duplicate primary key: Insertion Failed");
@@ -21,16 +35,41 @@ public class Table {
             System.out.println("Successfully added a row");
         }
     }
+    /**
+     * Merges {@code valuesMap} into an existing row (columns not mentioned are kept) and bumps
+     * its updated timestamp.
+     *
+     * <p>NOTE: there is no existence check; updating a missing row throws
+     * {@link NullPointerException}.
+     *
+     * @param rowId the primary key of the row to update
+     * @param valuesMap columns to add or overwrite
+     */
     public void updateEntry(String rowId, HashMap<String, Object> valuesMap){
         Row row = rows.get(rowId);
         valuesMap.forEach((k,v) -> row.getColumnValueMap().put(k, v));
         System.out.println("Row successfully updated");
         row.setUpdatedAt(new Date());
     }
+    /**
+     * Deletes a row.
+     *
+     * <p>NOTE: the success message is printed even when no row had that key.
+     *
+     * @param rowId the primary key of the row to delete
+     */
     public void deleteEntry(String rowId){
         System.out.println("Row successfully deleted");
         rows.remove(rowId);
     }
+    /**
+     * Returns the live column map of a row.
+     *
+     * <p>NOTE: reading a missing row throws {@link NullPointerException}.
+     *
+     * @param rowId the primary key
+     * @return the row's column values (mutations affect the stored row)
+     */
     public HashMap<String, Object> readEntry(String rowId){
         return rows.get(rowId).getColumnValueMap();
     }
