@@ -1,5 +1,6 @@
 import java.util.List;
 
+/** An ordered list of {@link Question}s that can be assigned to users by {@link RatingService}. */
 public class Survey {
     private final String surveyId;
     private List<Question> questions;

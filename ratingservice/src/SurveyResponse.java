@@ -1,5 +1,9 @@
 import java.util.Map;
 
+/**
+ * One user's completed survey: the chosen answer weight per question ID, and the rating
+ * derived from them.
+ */
 public class SurveyResponse {
     private final String surveyId;
     private Map<String, Integer> answersMap;
@@ -27,6 +31,11 @@ public class SurveyResponse {
     public User getUser(){
         return user;
     }
+    /**
+     * Sets the rating to the mean of the answer weights.
+     *
+     * <p>NOTE: an empty answers map yields {@code NaN}.
+     */
     public void generateRating(){
         int sum = 0;
         for(Map.Entry<String, Integer> entry: answersMap.entrySet()){

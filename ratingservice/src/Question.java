@@ -1,5 +1,6 @@
 import java.util.List;
 
+/** A survey question with its list of weighted {@link Answer} options. */
 public class Question {
     private final String questionId;
     private String description;

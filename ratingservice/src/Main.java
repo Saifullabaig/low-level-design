@@ -1,6 +1,10 @@
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Demo for the rating service: builds a two-question survey, assigns it to two users,
+ * simulates both responses and prints the overall and per-question average ratings.
+ */
 public class Main {
     public static void main(String[] args) {
 
