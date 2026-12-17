@@ -1,5 +1,13 @@
 import java.util.Date;
 
+/**
+ * A unit of work with title, description, due date, priority and {@link TaskStatus}, assigned
+ * to exactly one {@link User}.
+ *
+ * <p>Mutable fields have plain setters; {@link TaskManager} synchronizes on the task instance
+ * when it updates one, so callers changing a stored task concurrently should do the same.
+ * The assigned user is {@code final}.
+ */
 public class Task {
     private final String id;
     private String title;

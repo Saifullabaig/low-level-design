@@ -1,3 +1,9 @@
+/**
+ * A user tasks are assigned to. {@link TaskManager} indexes a user's tasks by {@link #getId()}.
+ *
+ * <p>{@code equals} is not overridden, so two {@code User} objects with the same ID are
+ * different users when compared directly.
+ */
 public class User {
     private final String id;
     private final String name;

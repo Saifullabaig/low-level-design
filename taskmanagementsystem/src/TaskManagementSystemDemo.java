@@ -1,6 +1,10 @@
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Demo scenario for the task manager: creates three tasks for two users, updates, searches
+ * and filters them, completes one, prints a user's history and deletes a task.
+ */
 public class TaskManagementSystemDemo {
     public static void run() {
         TaskManager taskManager = TaskManager.getInstance();
