@@ -1,3 +1,4 @@
+/** Accepted bank notes and their whole-dollar values. */
 public enum Note {
     ONE(1),
     FIVE(5),

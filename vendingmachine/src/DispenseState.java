@@ -1,3 +1,7 @@
+/**
+ * Concrete State: payment covers the price. {@code dispenseProduct} decrements stock and
+ * moves to {@link ReturnChangeState}; all other actions are rejected.
+ */
 public class DispenseState implements VendingMachineState{
     private final VendingMachine vendingMachine;
 
@@ -22,6 +26,8 @@ public class DispenseState implements VendingMachineState{
 
     @Override
     public void dispenseProduct() {
+        // Transient ReadyState is immediately replaced below; the net transition is
+        // Dispense -> ReturnChange.
         vendingMachine.setState(vendingMachine.getReadyState());
         Product product  = vendingMachine.getSelectedProduct();
         vendingMachine.inventory.updateQuantity(product, vendingMachine.inventory.getQuantity(product)-1);

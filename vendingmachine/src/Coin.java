@@ -1,3 +1,4 @@
+/** Accepted coins and their dollar values. Values are {@code double}, so sums can carry rounding error. */
 public enum Coin {
     PENNY(0.01),
     NICKEL(0.05),

@@ -1,3 +1,7 @@
+/**
+ * Demo scenario for the vending machine: a successful purchase with change, then a second
+ * purchase that is attempted with insufficient payment before being topped up.
+ */
 public class VendingMachineDemo {
     public static void run(){
         VendingMachine vendingMachine = VendingMachine.getInstance();

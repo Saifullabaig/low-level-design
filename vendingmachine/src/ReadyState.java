@@ -1,3 +1,9 @@
+/**
+ * Concrete State: a product is selected and payment is being collected. Each coin or note is
+ * added to the running total; once it covers the price the machine moves to
+ * {@link DispenseState}. {@code returnChange} here acts as a cancel and goes back to
+ * {@link IdleState}.
+ */
 public class ReadyState implements VendingMachineState{
 
     private final VendingMachine vendingMachine;
@@ -30,6 +36,13 @@ public class ReadyState implements VendingMachineState{
         System.out.println("Please make payment first.");
     }
 
+    /**
+     * Cancels the purchase and returns to {@link IdleState}.
+     *
+     * <p>NOTE: in this state the total is always below the price, so the "change" is negative
+     * and nothing is refunded: the inserted money stays in {@code totalPayment} and is
+     * credited to the next purchase. The selected product is also not cleared.
+     */
     @Override
     public void returnChange() {
         double change = vendingMachine.getTotalPayment() - vendingMachine.getSelectedProduct().getPrice();

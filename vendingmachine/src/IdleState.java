@@ -1,3 +1,7 @@
+/**
+ * Concrete State: no product selected. Only {@code selectProduct} is accepted; it moves the
+ * machine to {@link ReadyState} if the product is in stock.
+ */
 public class IdleState implements VendingMachineState{
 
     private final VendingMachine vendingMachine;

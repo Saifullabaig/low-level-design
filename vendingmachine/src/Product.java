@@ -1,3 +1,7 @@
+/**
+ * An item for sale. Immutable; used as an {@link Inventory} key with identity
+ * {@code equals}, so callers must reuse the same instance.
+ */
 public class Product {
     private final String name;
     private final double price;

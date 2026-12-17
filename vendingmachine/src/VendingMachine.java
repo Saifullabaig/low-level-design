@@ -1,5 +1,18 @@
+/**
+ * The vending machine context in the State pattern: holds the inventory, the selected
+ * product, the running payment total and the current {@link VendingMachineState}, and
+ * delegates every public action to that state.
+ *
+ * <p>Patterns: State (one pre-built instance of each state, swapped via the package-private
+ * {@link #setState}) and lazily initialised Singleton ({@code synchronized}
+ * {@link #getInstance()}). The package-private accessors exist for the state classes only.
+ *
+ * <p>Thread-safety: none beyond the singleton accessor. The current state, selection and
+ * payment total are unsynchronized, so the machine must be driven from one thread at a time.
+ */
 public class VendingMachine {
     private static VendingMachine instance;
+    /** Package-private so the demo and states can stock and decrement it directly. */
     Inventory inventory;
     private final VendingMachineState idleState;
     private final VendingMachineState readyState;
