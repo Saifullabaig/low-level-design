@@ -6,7 +6,7 @@ import java.util.Date;
  *
  * <p>Mutable fields have plain setters; {@link TaskManager} synchronizes on the task instance
  * when it updates one, so callers changing a stored task concurrently should do the same.
- * The assigned user is {@code final}.
+ * The assigned user can only be changed through {@link TaskManager#updateTask}.
  */
 public class Task {
     private final String id;
@@ -15,7 +15,7 @@ public class Task {
     private Date dueDate;
     private int priority;
     private TaskStatus status;
-    private final User assignedUser;
+    private User assignedUser;
 
     public Task(String id, String title, String description, Date dueDate, int priority, User assignedUser){
         this.id = id;
@@ -53,6 +53,11 @@ public class Task {
 
     public User getAssignedUser() {
         return assignedUser;
+    }
+
+    /** Only for {@link TaskManager}, which has to keep its per-user lists in step. */
+    void setAssignedUser(User assignedUser) {
+        this.assignedUser = assignedUser;
     }
 
     public void setTitle(String title) {

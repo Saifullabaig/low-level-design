@@ -3,7 +3,7 @@ import java.util.List;
 
 /**
  * Demo scenario for the task manager: creates three tasks for two users, updates, searches
- * and filters them, completes one, prints a user's history and deletes a task.
+ * and filters them, completes one, prints a user's history, reassigns a task and deletes one.
  */
 public class TaskManagementSystemDemo {
     public static void run() {
@@ -51,6 +51,12 @@ public class TaskManagementSystemDemo {
             System.out.println(task.getTitle());
             System.out.println(task.getStatus());
         }
+
+        // Reassign a task to the other user
+        taskManager.updateTask(new Task("3", "Task 3", "Description 3", task3.getDueDate(), 1, user2));
+        System.out.println(task3.getTitle() + " is now assigned to " + task3.getAssignedUser().getName());
+        System.out.println("Tasks for " + user1.getName() + ": " + taskManager.getTaskHistory(user1).size()
+                + ", for " + user2.getName() + ": " + taskManager.getTaskHistory(user2).size());
 
         // Delete a task
         taskManager.deleteTask("3");
