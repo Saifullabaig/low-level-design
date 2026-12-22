@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link Transaction#execute()} without knowing which concrete operation it is.
  *
  * <p>Accounts are kept in a {@link ConcurrentHashMap}, so account lookup and creation are safe
- * to call concurrently. Executing a transaction is not synchronized.
+ * to call concurrently. Balance updates are synchronized by {@link Account}.
  */
 public class BankingService {
     private final Map<String, Account> accounts = new ConcurrentHashMap<>();

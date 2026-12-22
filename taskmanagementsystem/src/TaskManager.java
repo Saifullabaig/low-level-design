@@ -32,22 +32,23 @@ public class TaskManager {
     }
     /**
      * Stores a task and adds it to its assignee's list. An existing task with the same ID is
-     * replaced in the task map, but NOTE: it is not removed from its old assignee's list.
+     * replaced, and removed from its assignee's list.
      *
      * @param task the task to add
      */
     public void createTask(Task task){
-        tasks.put(task.getId(), task);
+        Task replacedTask = tasks.put(task.getId(), task);
+        if(replacedTask != null){
+            unassignTaskFromUser(replacedTask.getAssignedUser(), replacedTask);
+        }
         assignTaskToUser(task.getAssignedUser(), task);
     }
     /**
      * Copies the fields of {@code updatedTask} onto the stored task with the same ID, and moves
      * the task between users' lists if the assignee differs. Unknown IDs are ignored.
      *
-     * <p>NOTE: {@link Task}'s assigned user is {@code final}, so on reassignment the task moves
-     * to the new user's list but {@code getAssignedUser()} on the stored task still returns the
-     * previous user. Users are also compared with identity {@code equals}, so a different
-     * {@code User} object with the same ID counts as a reassignment.
+     * <p>To reassign a task, pass a {@code Task} with the same ID and the new user. Users are
+     * compared by ID.
      *
      * @param updatedTask a task carrying the ID to update and the new field values
      */
@@ -62,7 +63,8 @@ public class TaskManager {
                 existingTask.setStatus(updatedTask.getStatus());
                 User previousUser = existingTask.getAssignedUser();
                 User newUser = updatedTask.getAssignedUser();
-                if (!previousUser.equals(newUser)) {
+                existingTask.setAssignedUser(newUser);
+                if (!previousUser.getId().equals(newUser.getId())) {
                     unassignTaskFromUser(previousUser, existingTask);
                     assignTaskToUser(newUser, existingTask);
                 }

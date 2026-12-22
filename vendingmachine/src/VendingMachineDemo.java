@@ -1,6 +1,7 @@
 /**
- * Demo scenario for the vending machine: a successful purchase with change, then a second
- * purchase that is attempted with insufficient payment before being topped up.
+ * Demo scenario for the vending machine: a successful purchase with change, a second purchase
+ * that is attempted with insufficient payment before being topped up to the exact price, and a
+ * third that is cancelled and refunded.
  */
 public class VendingMachineDemo {
     public static void run(){
@@ -40,7 +41,8 @@ public class VendingMachineDemo {
         // Try to dispense the product
         vendingMachine.dispenseProduct();
 
-        // Insert more coins
+        // Insert more coins, up to the exact price
+        vendingMachine.insertCoin(Coin.QUARTER);
         vendingMachine.insertCoin(Coin.QUARTER);
         vendingMachine.insertCoin(Coin.QUARTER);
         vendingMachine.insertCoin(Coin.QUARTER);
@@ -50,6 +52,11 @@ public class VendingMachineDemo {
         vendingMachine.dispenseProduct();
 
         // Return change
+        vendingMachine.returnChange();
+
+        // Start a third purchase, then change your mind
+        vendingMachine.selectProduct(water);
+        vendingMachine.insertCoin(Coin.QUARTER);
         vendingMachine.returnChange();
     }
 }

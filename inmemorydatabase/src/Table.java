@@ -1,5 +1,6 @@
 import java.util.Date;
 import java.util.HashMap;
+import java.util.NoSuchElementException;
 
 /**
  * A named table storing {@link Row}s keyed by primary key, with insert, read, update and
@@ -39,39 +40,44 @@ public class Table {
      * Merges {@code valuesMap} into an existing row (columns not mentioned are kept) and bumps
      * its updated timestamp.
      *
-     * <p>NOTE: there is no existence check; updating a missing row throws
-     * {@link NullPointerException}.
-     *
      * @param rowId the primary key of the row to update
      * @param valuesMap columns to add or overwrite
+     * @throws NoSuchElementException if no row has that key
      */
     public void updateEntry(String rowId, HashMap<String, Object> valuesMap){
-        Row row = rows.get(rowId);
+        Row row = findRow(rowId);
         valuesMap.forEach((k,v) -> row.getColumnValueMap().put(k, v));
         System.out.println("Row successfully updated");
         row.setUpdatedAt(new Date());
     }
     /**
-     * Deletes a row.
-     *
-     * <p>NOTE: the success message is printed even when no row had that key.
+     * Deletes a row. A missing key is reported on standard output and changes nothing.
      *
      * @param rowId the primary key of the row to delete
      */
     public void deleteEntry(String rowId){
-        System.out.println("Row successfully deleted");
-        rows.remove(rowId);
+        if(rows.remove(rowId) != null){
+            System.out.println("Row successfully deleted");
+        }else{
+            System.out.println("No row with primary key " + rowId + ": Deletion Failed");
+        }
     }
     /**
      * Returns the live column map of a row.
      *
-     * <p>NOTE: reading a missing row throws {@link NullPointerException}.
-     *
      * @param rowId the primary key
      * @return the row's column values (mutations affect the stored row)
+     * @throws NoSuchElementException if no row has that key
      */
     public HashMap<String, Object> readEntry(String rowId){
-        return rows.get(rowId).getColumnValueMap();
+        return findRow(rowId).getColumnValueMap();
+    }
+    private Row findRow(String rowId){
+        Row row = rows.get(rowId);
+        if(row == null){
+            throw new NoSuchElementException("No row with primary key " + rowId + " in table " + tableName);
+        }
+        return row;
     }
     public HashMap<String, Row> getRows(){
         return rows;

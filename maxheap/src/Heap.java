@@ -38,16 +38,16 @@ public class Heap {
      * hole is the root) it can only violate the invariant downwards, so it is sifted down;
      * otherwise it may be larger than its new parent and is sifted up.
      *
-     * <p>NOTE: {@code index} is not validated against the current size, so deleting an index
-     * at or beyond {@code size} silently corrupts the heap rather than throwing.
-     *
      * @param index array index of the element to remove (0 removes the maximum)
      * @return the removed value
-     * @throws IndexOutOfBoundsException if the heap is empty
+     * @throws IndexOutOfBoundsException if the heap is empty or has no element at {@code index}
      */
     public int delete(int index){
         if(isEmpty()){
             throw new IndexOutOfBoundsException("Heap is Empty");
+        }
+        if(index < 0 || index >= size){
+            throw new IndexOutOfBoundsException("No element at index " + index);
         }
         int parent = getParent(index);
         int deletedValue = heap[index];

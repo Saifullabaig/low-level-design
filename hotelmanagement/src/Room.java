@@ -45,6 +45,18 @@ public class Room {
         }
     }
     /**
+     * Transition {@code BOOKED -> AVAILABLE}, for a booking cancelled before check-in.
+     *
+     * @throws IllegalStateException if the room is not booked
+     */
+    public synchronized void cancelBooking(){
+        if(status == RoomStatus.BOOKED){
+            status = RoomStatus.AVAILABLE;
+        }else{
+            throw new IllegalStateException("Room is not booked.");
+        }
+    }
+    /**
      * Transition {@code OCCUPIED -> AVAILABLE}.
      *
      * @throws IllegalStateException if the room is not occupied

@@ -1,10 +1,6 @@
-/**
- * Placeholder entry point for the in-memory database module.
- *
- * <p>NOTE: it does not exercise the domain model yet; it only prints a greeting.
- */
+/** Entry point for the in-memory database demo; delegates to {@link InMemoryDatabaseDemo#run()}. */
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+        InMemoryDatabaseDemo.run();
     }
 }

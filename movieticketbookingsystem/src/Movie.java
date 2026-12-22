@@ -11,6 +11,9 @@ public class Movie {
         this.description = description;
         this.durationInMinutes = durationInMinutes;
     }
+    public String getTitle() {
+        return title;
+    }
     public int getDurationInMinutes() {
         return durationInMinutes;
     }

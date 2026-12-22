@@ -29,21 +29,18 @@ public class ReturnChangeState implements VendingMachineState{
     }
 
     /**
-     * Returns any excess payment, clears the selection and goes back to {@link IdleState}.
-     *
-     * <p>NOTE: {@code totalPayment} is only reset when there is positive change. After exact
-     * payment the full amount stays in {@code totalPayment} and is counted towards the next
-     * purchase.
+     * Returns any excess payment, clears the payment and the selection and goes back to
+     * {@link IdleState}.
      */
     @Override
     public void returnChange() {
         double change  = vendingMachine.getTotalPayment() - vendingMachine.getSelectedProduct().getPrice();
         if (change > 0) {
-            System.out.println("Change returned: $" + change);
-            vendingMachine.resetPayment();
+            System.out.printf("Change returned: $%.2f%n", change);
         } else {
             System.out.println("No change to return.");
         }
+        vendingMachine.resetPayment();
         vendingMachine.resetSelectedProduct();
         vendingMachine.setState(vendingMachine.getIdleState());
     }

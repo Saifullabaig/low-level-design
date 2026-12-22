@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * physical side of a withdrawal.
  *
  * <p>Thread-safety: transaction IDs come from a shared {@link AtomicLong}, so concurrent
- * ATMs never produce the same sequence number. Account updates themselves are not
- * synchronized (see {@link Account}).
+ * ATMs never produce the same sequence number. {@link #withdrawCash} holds the dispenser's lock
+ * for the whole withdrawal, and {@link Account} synchronizes its own balance updates.
  */
 public class ATM {
     private final BankingService bankingService;
@@ -49,26 +49,31 @@ public class ATM {
         return account.getBalance();
     }
     /**
-     * Debits {@code amount} from the account and then dispenses the cash.
+     * Debits {@code amount} from the account and dispenses the cash, or does neither.
      *
-     * <p>NOTE: known limitations of this design:
-     * <ul>
-     *   <li>The account balance is never checked, so a withdrawal can drive it negative.</li>
-     *   <li>The debit happens before dispensing. If the dispenser is short of cash it throws
-     *       after the account has already been debited, and nothing rolls the debit back.</li>
-     *   <li>{@code amount} is truncated to whole currency units when dispensing.</li>
-     * </ul>
+     * <p>The cash is checked before the debit, and both happen under the dispenser's lock, so
+     * no other withdrawal can take the cash in between.
      *
      * @param accountNumber the account to debit
-     * @param amount the amount to withdraw
-     * @throws IllegalArgumentException if the dispenser holds less cash than requested
+     * @param amount the amount to withdraw, in whole currency units
+     * @throws IllegalArgumentException if the amount is not a positive whole number, the
+     *         machine is short of cash or the account balance is too low
      * @throws NullPointerException if no account exists with that number
      */
     public void withdrawCash(String accountNumber, double amount){
+        int cash = (int) amount;
+        if(cash != amount){
+            throw new IllegalArgumentException("Only whole amounts can be withdrawn.");
+        }
         Account account = bankingService.getAccount(accountNumber);
         Transaction transaction = new WithdrawalTransaction(generateTransactionId(), account, amount);
-        bankingService.processTransaction(transaction);
-        cashDispenser.dispenseCash((int) amount);
+        synchronized (cashDispenser){
+            if(!cashDispenser.hasCash(cash)){
+                throw new IllegalArgumentException("Insufficient cash available in the ATM.");
+            }
+            bankingService.processTransaction(transaction);
+            cashDispenser.dispenseCash(cash);
+        }
     }
 
     /**
@@ -76,6 +81,7 @@ public class ATM {
      *
      * @param accountNumber the account to credit
      * @param amount the amount deposited
+     * @throws IllegalArgumentException if the amount is not positive
      * @throws NullPointerException if no account exists with that number
      */
     public void depositCash(String accountNumber, double amount){

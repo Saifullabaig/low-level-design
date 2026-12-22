@@ -2,32 +2,39 @@ import vehicletype.Car;
 import vehicletype.MotorCycle;
 import vehicletype.Truck;
 import vehicletype.Vehicle;
+import vehicletype.VehicleType;
+
+import java.util.Map;
 
 /**
- * Demo scenario for the parking lot: two levels, three vehicles parked, availability
- * printed, one car removed and availability printed again.
- *
- * <p>NOTE: the truck is turned away because all spots are car spots, and the return value of
- * {@code parkVehicle} is not checked, so the demo does not report it. The variable named
- * {@code motor} is actually a {@link Car}.
+ * Demo scenario for the parking lot: two small levels, one vehicle of each type parked, a
+ * second truck turned away because the only truck spot is taken, then let in once it is free.
  */
 public class ParkingLotDemo {
     public static void start(){
         ParkingLot parkingLot = ParkingLot.getInstance();
-        parkingLot.addLevel(new Level(1, 100));
-        parkingLot.addLevel(new Level(2, 80));
+        parkingLot.addLevel(new Level(1, Map.of(VehicleType.CAR, 3, VehicleType.MOTORCYCLE, 2)));
+        parkingLot.addLevel(new Level(2, Map.of(VehicleType.CAR, 2, VehicleType.TRUCK, 1)));
 
-        Vehicle car = new Car("ABCD");
-        Vehicle motor = new Car("XYZ");
-        Vehicle truck = new Truck("jkl");
+        Vehicle truck = new Truck("TRUCK-1");
+        Vehicle secondTruck = new Truck("TRUCK-2");
 
-        parkingLot.parkVehicle(car);
-        parkingLot.parkVehicle(motor);
-        parkingLot.parkVehicle(truck);
+        park(parkingLot, new Car("CAR-1"));
+        park(parkingLot, new MotorCycle("BIKE-1"));
+        park(parkingLot, truck);
+        park(parkingLot, secondTruck);
 
         parkingLot.displayAvailability();
 
-        parkingLot.unparkVehicle(car);
+        parkingLot.unparkVehicle(truck);
+        System.out.println(truck.getLicensePlate() + " left");
+        park(parkingLot, secondTruck);
+
         parkingLot.displayAvailability();
+    }
+
+    private static void park(ParkingLot parkingLot, Vehicle vehicle){
+        boolean parked = parkingLot.parkVehicle(vehicle);
+        System.out.println(vehicle.getLicensePlate() + (parked ? " parked" : " turned away: no free " + vehicle.getType() + " spot"));
     }
 }

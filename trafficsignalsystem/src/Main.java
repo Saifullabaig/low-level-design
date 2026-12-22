@@ -1,7 +1,6 @@
-/** Entry point for the traffic signal demo; delegates to {@link TrafficSignalSystemDemo#run()}. Runs until killed. */
+/** Entry point for the traffic signal demo; delegates to {@link TrafficSignalSystemDemo#run()}. */
 public class Main {
-    public static void main(String[] args) {
-        System.out.println("Hello world!");
+    public static void main(String[] args) throws InterruptedException {
         TrafficSignalSystemDemo.run();
     }
 }

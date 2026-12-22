@@ -2,7 +2,7 @@ import java.time.LocalDate;
 
 /**
  * Demo scenario for the hotel module: registers guests and rooms, then books, checks in,
- * checks out and finally attempts to cancel one reservation.
+ * checks out one reservation, and cancels a second one before check-in.
  */
 public class HotelManagementSystemDemo {
     public static void run() {
@@ -39,9 +39,10 @@ public class HotelManagementSystemDemo {
         hotelManagementSystem.checkOut(reservation1.getId(), payment);
         System.out.println("Checked out: " + reservation1.getId());
 
-        // Cancel a reservation. NOTE: check-out already removed this reservation, so this
-        // call is a silent no-op; it does not demonstrate a real cancellation.
-        hotelManagementSystem.cancelReservation(reservation1.getId());
-        System.out.println("Reservation cancelled: " + reservation1.getId());
+        // Book the other room, then cancel before check-in
+        Reservation reservation2 = hotelManagementSystem.bookRoom(guest2, room2, checkInDate, checkOutDate);
+        System.out.println("Reservation created: " + reservation2.getId() + ", room " + room2.getId() + " is " + room2.getStatus());
+        hotelManagementSystem.cancelReservation(reservation2.getId());
+        System.out.println("Reservation cancelled: " + reservation2.getId() + ", room " + room2.getId() + " is " + room2.getStatus());
     }
 }

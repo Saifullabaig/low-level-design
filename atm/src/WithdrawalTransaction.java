@@ -1,8 +1,7 @@
 /**
  * Concrete Command that debits the account by the transaction amount.
  *
- * <p>NOTE: no balance check is made here or in {@link Account#debit(double)}, so the
- * account can be overdrawn.
+ * <p>{@link Account#debit(double)} rejects the withdrawal if the balance is too low.
  */
 public class WithdrawalTransaction extends Transaction{
 

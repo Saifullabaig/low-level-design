@@ -4,9 +4,6 @@ import vehicletype.VehicleType;
 /**
  * A single parking spot that accepts one vehicle of its {@link VehicleType} at a time.
  *
- * <p>NOTE: the constructor hard-codes {@link VehicleType#CAR}; there is no way to create a
- * motorcycle or truck spot, so only cars can park anywhere in the lot.
- *
  * <p>Park, unpark and the availability check are {@code synchronized} on the spot.
  * {@link #getParkedVehicle()} is not, but it is only called while the owning {@link Level}
  * lock is held.
@@ -16,9 +13,9 @@ public class ParkingSpot {
     private final VehicleType vehicleType;
     private Vehicle parkedVehicle;
 
-    public ParkingSpot(int spotNumber) {
+    public ParkingSpot(int spotNumber, VehicleType vehicleType) {
         this.spotNumber = spotNumber;
-        this.vehicleType = VehicleType.CAR;
+        this.vehicleType = vehicleType;
     }
 
     public synchronized boolean isAvailable(){
