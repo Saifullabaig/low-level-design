@@ -1,42 +1,28 @@
-
 /**
  * Demo scenario for the traffic signal module: four roads with identical light timings,
- * cycling started, then an emergency on Broadway.
- *
- * <p>The cycling threads are non-daemon and never stop, so the demo runs until killed.
+ * cycling started, an emergency on Broadway, then everything stopped after about four seconds.
  */
 public class TrafficSignalSystemDemo {
-    public static void run() {
+    public static void run() throws InterruptedException {
         TrafficController trafficController = TrafficController.getInstance();
 
-        // Create roads
-        Road road1 = new Road("R1", "Main Street");
-        Road road2 = new Road("R2", "Broadway");
-        Road road3 = new Road("R3", "Park Avenue");
-        Road road4 = new Road("R4", "Elm Street");
-
-        // Create traffic lights
-        TrafficLight trafficLight1 = new TrafficLight("TL1", 6000, 3000, 9000);
-        TrafficLight trafficLight2 = new TrafficLight("TL2", 6000, 3000, 9000);
-        TrafficLight trafficLight3 = new TrafficLight("TL3", 6000, 3000, 9000);
-        TrafficLight trafficLight4 = new TrafficLight("TL4", 6000, 3000, 9000);
-
-        // Assign traffic lights to roads
-        road1.setTrafficLight(trafficLight1);
-        road2.setTrafficLight(trafficLight2);
-        road3.setTrafficLight(trafficLight3);
-        road4.setTrafficLight(trafficLight4);
-
-        // Add roads to the traffic controller
-        trafficController.addRoad(road1);
-        trafficController.addRoad(road2);
-        trafficController.addRoad(road3);
-        trafficController.addRoad(road4);
+        // Create roads, each with its own light (short phases, to keep the demo quick)
+        String[] names = {"Main Street", "Broadway", "Park Avenue", "Elm Street"};
+        for (int i = 1; i <= names.length; i++) {
+            Road road = new Road("R" + i, names[i - 1]);
+            road.setTrafficLight(new TrafficLight("TL" + i, 600, 300, 900));
+            trafficController.addRoad(road);
+        }
 
         // Start traffic control
         trafficController.startTrafficControl();
+        Thread.sleep(300);
 
-        // Simulate an emergency on a specific road
-        trafficController.handleEmergency("R2");
+        // Simulate an emergency on a specific road, while its light is red
+        trafficController.handleEmergency("R2", 1500);
+        Thread.sleep(3500);
+
+        trafficController.stopTrafficControl();
+        System.out.println("Traffic control stopped");
     }
 }
