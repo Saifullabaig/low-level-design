@@ -25,20 +25,17 @@ public class Reservation {
     }
 
     /**
-     * Cancels a confirmed reservation and releases its room.
+     * Cancels a confirmed reservation and releases its room. Only possible before check-in;
+     * after that the guest has to check out. If the room refuses, the reservation keeps its
+     * status.
      *
-     * <p>NOTE: the room is released via {@link Room#checkOut()}, which only accepts an
-     * {@code OCCUPIED} room. Cancelling a reservation whose guest has not yet checked in
-     * (room still {@code BOOKED}) therefore throws {@link IllegalStateException} from the
-     * room, after this reservation has already been marked {@code CANCELLED}.
-     *
-     * @throws IllegalStateException if the reservation is not confirmed, or if the room is
-     *         not occupied (see note)
+     * @throws IllegalStateException if the reservation is not confirmed, or if the guest has
+     *         already checked in
      */
     public synchronized void cancel(){
         if(status == ReservationStatus.CONFIRMED){
+            room.cancelBooking();
             status = ReservationStatus.CANCELLED;
-            room.checkOut();
         }else{
             throw new IllegalStateException("Reservation is not confirmed");
         }

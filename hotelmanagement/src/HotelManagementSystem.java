@@ -69,10 +69,10 @@ public class HotelManagementSystem {
         return null;
     }
     /**
-     * Cancels and removes a reservation. Unknown IDs are ignored.
+     * Cancels and removes a reservation before check-in. Unknown IDs are ignored.
      *
      * @param reservationId the reservation to cancel
-     * @throws IllegalStateException propagated from {@link Reservation#cancel()}
+     * @throws IllegalStateException if the guest has already checked in
      */
     public synchronized void cancelReservation(String reservationId){
         Reservation reservation = reservations.get(reservationId);
