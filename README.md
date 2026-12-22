@@ -16,17 +16,17 @@ They're interview-sized on purpose, so they aren't production systems. I've gone
 
 | System | Patterns | The interesting bit |
 | --- | --- | --- |
-| [ATM](atm) | Command | Withdrawals and deposits are `Transaction` objects with an `execute()` method, and `CashDispenser` is `synchronized` so two withdrawals can't both take the last of the cash. |
-| [Car Rental System](carrentalsystem) | Singleton, Strategy | `makeReservation` rejects a booking whose dates overlap an existing one, and payment is a swappable `PaymentProcessor` (credit card or PayPal). |
+| [ATM](atm) | Command | Withdrawals and deposits are `Transaction` objects with an `execute()` method, and a withdrawal checks the cash, debits the account and dispenses under one lock, so nobody is debited for cash the machine didn't have. |
+| [Car Rental System](carrentalsystem) | Singleton, Strategy | Search and booking both compare the requested dates with the car's actual reservations, so a car booked next week still shows up for today. Payment is a swappable `PaymentProcessor` (credit card or PayPal). |
 | [Coffee Vending Machine](coffeevendingmachine) | Singleton (eager) | Each drink is a recipe of `Ingredient` to quantity, and dispensing raises a low-inventory alert when stock drops below a threshold. |
-| [Hotel Management](hotelmanagement) | Singleton, Strategy | Rooms move `AVAILABLE → BOOKED → OCCUPIED → AVAILABLE`, and `Room` itself throws `IllegalStateException` on an invalid transition. |
-| [In-Memory Database](inmemorydatabase) | Composition | A manager, database, table, row hierarchy with CRUD and created/updated timestamps on each row. Domain model only for now. |
+| [Hotel Management](hotelmanagement) | Singleton, Strategy | Rooms move `AVAILABLE → BOOKED → OCCUPIED → AVAILABLE`, or back to `AVAILABLE` if the booking is cancelled before check-in. `Room` itself throws `IllegalStateException` on an invalid transition. |
+| [In-Memory Database](inmemorydatabase) | Composition | A manager, database, table, row hierarchy with CRUD and created/updated timestamps on each row. Reading or updating a missing row throws an exception that names the key. |
 | [Logging Framework](loggingframework) | Singleton, Strategy | Swapping `LoggerConfig` at runtime changes both the level filter and the destination (console, file or a simulated database). |
-| [Movie Ticket Booking](movieticketbookingsystem) | Singleton | `bookTickets` checks every requested seat before marking any of them, so a booking is all or nothing. Domain model only for now. |
-| [Parking Lot](parkinglot) | Singleton | Locking happens per level and per spot instead of on the whole lot, so a park or unpark only holds one floor at a time. |
+| [Movie Ticket Booking](movieticketbookingsystem) | Singleton | `bookTickets` checks every requested seat before marking any of them, so a booking is all or nothing, and two users can't both get the same seat. |
+| [Parking Lot](parkinglot) | Singleton | Locking happens per level and per spot instead of on the whole lot, so a park or unpark only holds one floor at a time. Spots have a type, and a vehicle only takes a spot of its own type. |
 | [Rating Service](ratingservice) | Plain domain model | Survey answers carry weights, which roll up into a per-user rating, an overall average and a per-question average. |
 | [Task Management System](taskmanagementsystem) | Singleton | Each user's tasks sit in a `CopyOnWriteArrayList`, which suits a workload that reads (search, filter, history) far more than it writes. |
-| [Traffic Signal System](trafficsignalsystem) | Singleton, Observer (stub) | Every road cycles its light on its own thread, and the controller can force a road to green for an emergency vehicle. |
+| [Traffic Signal System](trafficsignalsystem) | Singleton, Observer (stub) | Every road cycles its light on its own thread, and an emergency cuts into the current phase, holds green for a set time and then restarts that road's cycle at red. |
 | [Vending Machine](vendingmachine) | State, Singleton | The textbook State pattern: four state classes decide what each button does, so the machine itself has no `if (state == ...)` chains. |
 
 There's also [`maxheap`](maxheap), an array-backed max-heap with insert and delete-at-index. It isn't a system design, I just kept it as a reference implementation.
@@ -69,9 +69,9 @@ stateDiagram-v2
     [*] --> Idle
     Idle --> Ready : product selected and in stock
     Ready --> Dispense : enough money inserted
-    Ready --> Idle : returnChange (cancel)
+    Ready --> Idle : returnChange (cancel and refund)
     Dispense --> ReturnChange : product dispensed
-    ReturnChange --> Idle : change returned
+    ReturnChange --> Idle : change returned, payment cleared
 ```
 
 ### Parking lot
@@ -119,7 +119,7 @@ classDiagram
     Vehicle --> VehicleType
 ```
 
-One honest caveat: every `ParkingSpot` is created as a car spot, so the demo truck gets turned away. Supporting mixed spot types is the obvious next step.
+A level is created with a number of spots per vehicle type, for example `new Level(2, Map.of(VehicleType.CAR, 2, VehicleType.TRUCK, 1))`. Matching is strict: a motorcycle won't take a free car spot. In the demo a second truck is turned away while the only truck spot is taken, and gets in once the first one leaves.
 
 ## Running a demo
 
@@ -141,11 +141,23 @@ You need JDK 17+ and Maven 3.6+.
 
    Swap in any module name from the table. To build just one, use `mvn -q compile -pl <module>`.
 
-A few demos behave differently:
+Two demos behave a little differently:
 
-- `trafficsignalsystem` starts signal threads that never stop, so end it with Ctrl+C.
+- `trafficsignalsystem` runs its signal threads for about four seconds and then stops them.
 - `loggingframework` switches to a `FileAppender` halfway through and writes `app.log` in the working directory (git ignores it).
-- `inmemorydatabase` and `movieticketbookingsystem` only print a greeting. Their domain models are there, but `Main` doesn't drive them yet.
+
+## Testing
+
+Every module has JUnit 5 tests in `<module>/test`. Run them all, or just one module:
+
+```bash
+mvn verify
+mvn verify -pl atm
+```
+
+They cover the core behaviour of each design and the edge cases I got wrong the first time, like exact payment in the vending machine or cancelling a hotel booking before check-in. The ATM, parking lot and movie booking modules also have a race test: two threads go for the last cash, spot or seat over and over, and exactly one may win each time.
+
+JUnit is the only dependency and it's test scope. GitHub Actions runs `mvn -B verify` on Java 17 for every push and pull request.
 
 ## Project structure
 
@@ -154,21 +166,24 @@ A few demos behave differently:
 ├── pom.xml            # parent POM: Java 17, lists all 13 modules
 ├── atm/
 │   ├── pom.xml        # inherits from the parent
-│   └── src/           # sources, default package unless noted
+│   ├── src/           # sources, default package unless noted
+│   └── test/          # JUnit 5 tests
 ├── parkinglot/
-│   └── src/
-│       └── vehicletype/   # Vehicle, Car, MotorCycle, Truck, VehicleType
+│   ├── src/
+│   │   └── vehicletype/   # Vehicle, Car, MotorCycle, Truck, VehicleType
+│   └── test/
 ├── ...                # one folder per system, same shape
 └── maxheap/
 ```
 
-The modules keep the flat `src/` layout I first wrote them in. Rather than move every file, the parent POM points `sourceDirectory` at `src` instead of Maven's default `src/main/java`.
+The modules keep the flat layout I first wrote them in. Rather than move every file, the parent POM points `sourceDirectory` at `src` and `testSourceDirectory` at `test` instead of Maven's default `src/main/java` and `src/test/java`.
 
 ## Things I'd improve
 
-- Add JUnit tests per module. Right now each demo is the only check, and the `NOTE:` comments mark the edge cases a test suite should pin down first.
-- Give the parking lot real spot types (compact, large, motorcycle) and a fee calculator.
-- Wire up `Main` for the in-memory database and movie booking modules.
+- Check the PIN in the ATM. `authenticateUser` is still a stub that accepts every card.
+- Make hotel bookings date-aware. A room holds one reservation at a time, whatever the dates.
+- Add a fee calculator to the parking lot, and let small vehicles use bigger spots when theirs are full.
+- Coordinate the traffic lights. Each road cycles on its own, so two crossing roads can both be green.
 - Replace the stubbed `notifyObservers()` in the traffic signal system with a real Observer.
 
 ## License
