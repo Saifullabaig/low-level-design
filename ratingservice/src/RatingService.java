@@ -1,4 +1,3 @@
-import java.io.BufferedReader;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -57,8 +56,8 @@ public class RatingService {
      * rating. Prints a message and returns if no survey is assigned.
      *
      * <p>NOTE: answers are simulated, not read from input: the first question always gets
-     * its first option and every later question gets its second option. Questions with fewer
-     * than two options throw {@link IndexOutOfBoundsException}.
+     * its first option and every later question gets its second option, or its only option
+     * if there is just one. Questions without options are skipped.
      *
      * @param user the participant taking the survey
      */
@@ -74,18 +73,21 @@ public class RatingService {
         for(Question q: questions){
             System.out.println("Question: "+q.getDescription());
             List<Answer> answers = q.getAnswers();
+            if(answers.isEmpty()){
+                System.out.println("Skipped: this question has no options");
+                continue;
+            }
             for(Answer a: answers){
                 System.out.println(a.getOption());
             }
             System.out.println("Please enter a option from above:");
-//            Scanner sc = new Scanner(BufferedReader(new ));
             // Simulated choice (see method Javadoc): option 0 for the first question, option 1 after.
             int ans = 0;
             if(cnt == 0) {
                 ans = answers.get(0).getWeight();
                 cnt++;
             }else{
-                ans = answers.get(1).getWeight();
+                ans = answers.get(Math.min(1, answers.size() - 1)).getWeight();
             }
             answersMap.put(q.getQuestionId(), ans);
         }
@@ -96,11 +98,12 @@ public class RatingService {
     /**
      * Computes and caches the mean rating across all recorded responses.
      *
-     * <p>NOTE: returns {@code NaN} if no responses have been recorded.
-     *
-     * @return the average rating
+     * @return the average rating, or 0 if no responses have been recorded
      */
     public double generateAverageRating(){
+        if(surveyResponses.isEmpty()){
+            return this.averageSurveyRating = 0.0;
+        }
         double sum = 0.0;
         for(Map.Entry<User, SurveyResponse> entry: surveyResponses.entrySet()){
             SurveyResponse sr = entry.getValue();
@@ -113,23 +116,30 @@ public class RatingService {
     }
 
     /**
-     * Prints each response's answer weight for one question and the average across responses.
-     *
-     * <p>NOTE: throws {@link NullPointerException} if any response lacks that question (for
-     * example an unknown ID), and prints {@code NaN} if there are no responses.
+     * Prints each response's answer weight for one question and the average across the
+     * responses that answered it. Prints a message if none did.
      *
      * @param question_id the question to average
      */
     public void generateAverageQuestionRating(String question_id){
         int answerSum = 0;
+        int answerCount = 0;
         for(Map.Entry<User, SurveyResponse> entry: surveyResponses.entrySet()){
             SurveyResponse sr = entry.getValue();
             Map<String, Integer> answersMap = sr.getAnswersMap();
-            int rate = answersMap.get(question_id);
+            Integer rate = answersMap.get(question_id);
+            if(rate == null){
+                continue;
+            }
             System.out.println("Rating: "+rate);
             answerSum+=rate;
+            answerCount++;
         }
-        double rating = (double) answerSum/surveyResponses.size();
+        if(answerCount == 0){
+            System.out.println("No answers recorded for question "+question_id);
+            return;
+        }
+        double rating = (double) answerSum/answerCount;
         System.out.println("Average rating for question "+question_id + " is : "+rating);
     }
 }

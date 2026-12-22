@@ -32,11 +32,13 @@ public class SurveyResponse {
         return user;
     }
     /**
-     * Sets the rating to the mean of the answer weights.
-     *
-     * <p>NOTE: an empty answers map yields {@code NaN}.
+     * Sets the rating to the mean of the answer weights, or 0 if there are no answers.
      */
     public void generateRating(){
+        if(answersMap.isEmpty()){
+            rating = 0.0;
+            return;
+        }
         int sum = 0;
         for(Map.Entry<String, Integer> entry: answersMap.entrySet()){
             sum+=entry.getValue();
