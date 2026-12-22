@@ -1,12 +1,10 @@
 # Low-Level Design in Java
 
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg"><img src=".github/assets/banner-light.svg" width="100%" alt="State diagram of the vending machine module. selectProduct moves it from Idle to Ready, insertCoin to Dispense, dispenseProduct to ReturnChange, and returnChange back to Idle."></picture>
+
 Twelve classic LLD interview systems (ATM, parking lot, vending machine and friends), each one a small Maven module in plain Java with a runnable demo.
 
-![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
-![Maven](https://img.shields.io/badge/Maven-multi--module-C71A36?logo=apachemaven)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![Status](https://img.shields.io/badge/status-interview%20prep-blue)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+Java 17 · Maven multi-module · no dependencies · interview prep · MIT license
 
 I built these in 2024 while preparing for backend interviews, where "design a parking lot" type questions come up a lot. Each module is the answer I'd sketch on a whiteboard, turned into code that compiles and runs: the classes, the pattern that holds them together, and some thought about what happens when two threads hit it at once.
 

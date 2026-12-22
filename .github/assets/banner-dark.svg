@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="t">
+<title id="t">The vending machine moves through four states: Idle, Ready, Dispense and ReturnChange, then back to Idle.</title>
+<style>
+.s{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:600}
+.ink{fill:#E9EDF0}.mute{fill:#9AA7B2}.teal{fill:#3FB3B0}.red{fill:#F07A5B}.on{fill:#16202B}
+.d{fill:#FFC933;stroke:#FFC933;stroke-width:4}
+.box{fill:#1A232C;stroke:#E9EDF0;stroke-width:6}
+.ln{fill:none;stroke:#3FB3B0;stroke-width:10}.lk{fill:none;stroke:#E9EDF0;stroke-width:6}.gh{fill:none;stroke:#3A4753;stroke-width:4}
+.mid{text-anchor:middle}.end{text-anchor:end}
+@media (prefers-reduced-motion:no-preference){
+.tok{animation:t 14s ease-in-out infinite}.st{animation:s 14s linear infinite both}.s1{animation-delay:-10.5s}.s2{animation-delay:-7s}.s3{animation-delay:-3.5s}
+@keyframes t{0%,12%{transform:translate(-277px,0)}24%,37%{transform:translate(657px,0)}49%,62%{transform:translate(657px,230px)}74%,87%{transform:translate(-277px,230px)}99%,100%{transform:translate(-277px,0)}}
+@keyframes s{0%,15%{opacity:1}17%,97%{opacity:0}99%,100%{opacity:1}}
+}
+</style>
+<path class="ln" d="M340 53H908M1107 103V204M940 283H372M173 233V132"/><path class="teal" d="M904 31v44l34-22zM1085 200h44l-22 34zM376 261v44l-34-22zM151 136h44l-22-34z"/>
+<rect class="tok d" x="436" y="39" width="28" height="28"/>
+<g class="m teal" font-size="38"><text class="mid" x="690" y="34">selectProduct</text><text class="end" x="1080" y="181">insertCoin</text><text class="mid" x="640" y="330">dispenseProduct</text><text x="200" y="181">returnChange</text></g>
+<text class="s ink mid" font-size="42" x="666" y="182">VendingMachine</text>
+<rect class="box" x="3" y="3" width="340" height="100"/><text class="s ink mid" font-size="44" x="173" y="69">Idle</text>
+<rect class="box" x="937" y="3" width="340" height="100"/><text class="s ink mid" font-size="44" x="1107" y="69">Ready</text>
+<rect class="box" x="937" y="233" width="340" height="100"/><text class="s ink mid" font-size="44" x="1107" y="299">Dispense</text>
+<rect class="box" x="3" y="233" width="340" height="100"/><text class="s ink mid" font-size="44" x="173" y="299">ReturnChange</text>
+<g class="st s0"><rect x="3" y="3" width="340" height="100" fill="#FFC933" stroke="#E9EDF0" stroke-width="6"/><text class="s on mid" font-size="44" x="173" y="69">Idle</text></g>
+<g class="st s1" opacity="0"><rect x="937" y="3" width="340" height="100" fill="#FFC933" stroke="#E9EDF0" stroke-width="6"/><text class="s on mid" font-size="44" x="1107" y="69">Ready</text></g>
+<g class="st s2" opacity="0"><rect x="937" y="233" width="340" height="100" fill="#FFC933" stroke="#E9EDF0" stroke-width="6"/><text class="s on mid" font-size="44" x="1107" y="299">Dispense</text></g>
+<g class="st s3" opacity="0"><rect x="3" y="233" width="340" height="100" fill="#FFC933" stroke="#E9EDF0" stroke-width="6"/><text class="s on mid" font-size="44" x="173" y="299">ReturnChange</text></g>
+</svg>
