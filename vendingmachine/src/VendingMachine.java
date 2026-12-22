@@ -57,6 +57,9 @@ public class VendingMachine {
     void setState(VendingMachineState state){
         currentState = state;
     }
+    VendingMachineState getCurrentState(){
+        return currentState;
+    }
     VendingMachineState getIdleState(){
         return idleState;
     }
@@ -82,10 +85,14 @@ public class VendingMachine {
         return totalPayment;
     }
     void addCoin(Coin coin){
-        totalPayment += coin.getValue();
+        addPayment(coin.getValue());
     }
     void addNote(Note note){
-        totalPayment += note.getValue();
+        addPayment(note.getValue());
+    }
+    /** Rounds to whole cents, so that ten dimes add up to exactly one dollar. */
+    private void addPayment(double amount){
+        totalPayment = Math.round((totalPayment + amount) * 100) / 100.0;
     }
     void resetPayment(){
         totalPayment = 0.0;

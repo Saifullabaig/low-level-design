@@ -1,4 +1,4 @@
-/** Accepted coins and their dollar values. Values are {@code double}, so sums can carry rounding error. */
+/** Accepted coins and their dollar values. {@link VendingMachine} rounds the running total to whole cents. */
 public enum Coin {
     PENNY(0.01),
     NICKEL(0.05),
