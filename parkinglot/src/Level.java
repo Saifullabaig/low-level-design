@@ -1,14 +1,13 @@
 import vehicletype.Vehicle;
+import vehicletype.VehicleType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One floor of the parking lot: a fixed list of {@link ParkingSpot}s, scanned in order for
  * the first free spot that matches the vehicle type.
- *
- * <p>NOTE: every spot is created as a car spot (see {@link ParkingSpot}), so motorcycles and
- * trucks can never park on any level.
  *
  * <p>Thread-safety: {@link #parkVehicle} and {@link #unparkVehicle} are {@code synchronized}
  * on the level, so two vehicles cannot claim the same spot.
@@ -17,11 +16,20 @@ public class Level {
     private final int floor;
     private final List<ParkingSpot> parkingSpots;
 
-    public Level(int floor, int numSpots){
+    /**
+     * Creates a level with a fixed number of spots per vehicle type, numbered from 0.
+     *
+     * @param floor the floor number
+     * @param spotsPerType how many spots to create for each type; missing types get none
+     */
+    public Level(int floor, Map<VehicleType, Integer> spotsPerType){
         this.floor  = floor;
-        parkingSpots = new ArrayList<>(numSpots);
-        for(int i=0;i<numSpots;i++){
-            parkingSpots.add(new ParkingSpot(i));
+        parkingSpots = new ArrayList<>();
+        for(VehicleType type: VehicleType.values()){
+            int numSpots = spotsPerType.getOrDefault(type, 0);
+            for(int i=0;i<numSpots;i++){
+                parkingSpots.add(new ParkingSpot(parkingSpots.size(), type));
+            }
         }
     }
     /**
@@ -59,7 +67,7 @@ public class Level {
     public void displayAvailability(){
         System.out.println("level "+floor+ " Availability");
         for(ParkingSpot spot: parkingSpots){
-            System.out.println("Spot " + spot.getSpotNumber() + ": " + (spot.isAvailable() ? "Available": "Occupied"));
+            System.out.println("Spot " + spot.getSpotNumber() + " (" + spot.getVehicleType() + "): " + (spot.isAvailable() ? "Available": "Occupied"));
         }
     }
 }

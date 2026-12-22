@@ -16,6 +16,9 @@ public abstract class Vehicle {
         this.licensePlate = licensePlate;
         this.type = type;
     }
+    public String getLicensePlate(){
+        return licensePlate;
+    }
     public VehicleType getType(){
         return type;
     }

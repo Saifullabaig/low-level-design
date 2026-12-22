@@ -1,10 +1,6 @@
 package vehicletype;
 
-/**
- * A motorcycle.
- *
- * <p>NOTE: the lot only creates car spots, so a motorcycle can never be parked.
- */
+/** A motorcycle; parks in {@link VehicleType#MOTORCYCLE} spots. */
 public class MotorCycle extends Vehicle{
     public MotorCycle(String licensePlate){
         super(licensePlate, VehicleType.MOTORCYCLE);
