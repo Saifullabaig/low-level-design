@@ -1,6 +1,6 @@
 /**
  * Demo scenario for the ATM module: creates two accounts, checks a balance, withdraws from
- * one account and deposits into the other.
+ * one account, deposits into the other and shows a withdrawal over the balance being rejected.
  */
 public class ATMDemo {
     public static void run() {
@@ -24,5 +24,12 @@ public class ATMDemo {
 
         balance = atm.checkBalance("1234567890");
         System.out.println("Updated account balance: " + balance);
+
+        try {
+            atm.withdrawCash("1234567890", 600.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Withdrawal of 600.0 rejected: " + e.getMessage());
+        }
+        System.out.println("Balance after rejected withdrawal: " + atm.checkBalance("1234567890"));
     }
 }
