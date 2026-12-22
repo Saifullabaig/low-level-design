@@ -1,5 +1,6 @@
 import java.util.Date;
 import java.util.HashMap;
+import java.util.NoSuchElementException;
 
 /**
  * A named database: the second level of the {@code DatabaseManager -> Database -> Table -> Row}
@@ -35,15 +36,30 @@ public class Database {
         return tablesMap.get(tableName);
     }
     /**
-     * Removes a table and all its rows.
+     * Looks up a table.
      *
-     * <p>NOTE: the success message is printed even when no table had that name.
+     * @param tableName the table name
+     * @return the table with that name
+     * @throws NoSuchElementException if there is no such table
+     */
+    public Table getTable(String tableName){
+        Table table = tablesMap.get(tableName);
+        if(table == null){
+            throw new NoSuchElementException("No table named " + tableName + " in database " + name);
+        }
+        return table;
+    }
+    /**
+     * Removes a table and all its rows. A missing table is reported on standard output.
      *
      * @param tableName the table to drop
      */
     public void dropTable(String tableName) {
-        tablesMap.remove(tableName);
-        System.out.println("Table successfully dropped");
+        if (tablesMap.remove(tableName) != null) {
+            System.out.println("Table successfully dropped");
+        } else {
+            System.out.println("No table named " + tableName + ": Drop Failed");
+        }
     }
 
     public String getName() {

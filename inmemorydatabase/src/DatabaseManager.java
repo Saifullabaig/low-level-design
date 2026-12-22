@@ -1,4 +1,5 @@
 import java.util.HashMap;
+import java.util.NoSuchElementException;
 
 /**
  * Root of the in-memory database's composition hierarchy
@@ -26,6 +27,22 @@ public class DatabaseManager {
         return databaseHashMap.get(databaseName);
     }
 
+    /**
+     * Looks up a database.
+     *
+     * @param databaseName the database name
+     * @return the database with that name
+     * @throws NoSuchElementException if there is no such database
+     */
+    public Database getDatabase(String databaseName) {
+        Database database = databaseHashMap.get(databaseName);
+        if (database == null) {
+            throw new NoSuchElementException("No database named " + databaseName);
+        }
+        return database;
+    }
+
+    /** Removes a database and everything in it. Unknown names are ignored. */
     public void deleteDatabase(String databaseName) {
         databaseHashMap.remove(databaseName);
     }
