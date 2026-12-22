@@ -4,11 +4,11 @@
 
 Twelve classic LLD interview systems (ATM, parking lot, vending machine and friends), each one a small Maven module in plain Java with a runnable demo.
 
-Java 17 · Maven multi-module · no dependencies · interview prep · MIT license
+Java 17 · Maven multi-module · no runtime dependencies · interview prep · MIT license
 
 I built these in 2024 while preparing for backend interviews, where "design a parking lot" type questions come up a lot. Each module is the answer I'd sketch on a whiteboard, turned into code that compiles and runs: the classes, the pattern that holds them together, and some thought about what happens when two threads hit it at once.
 
-They're interview-sized on purpose, so they aren't production systems. I've gone back through every class and added Javadoc, and wherever a design has a known gap (no balance check in the ATM, car-only parking spots, that kind of thing) there's a `NOTE:` comment saying so. Run `grep -rn "NOTE:" --include='*.java' .` to see the full list.
+They're interview-sized on purpose, so they aren't production systems. I've gone back through every class and added Javadoc, and wherever a design has a known gap (the ATM's PIN check is a stub, hotel rooms hold one booking at a time, that kind of thing) there's a `NOTE:` comment saying so. Run `grep -rn "NOTE:" --include='*.java' .` to see the full list.
 
 ## The systems
 
