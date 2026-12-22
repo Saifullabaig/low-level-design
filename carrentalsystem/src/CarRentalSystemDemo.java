@@ -3,7 +3,8 @@ import java.util.List;
 
 /**
  * Demo scenario for the car rental module: adds three cars, searches for a Camry, reserves it
- * for three days and pays for the reservation (cancelling it if payment fails).
+ * from today until three days later and pays (cancelling if payment fails), then searches
+ * again for the same dates and for later ones.
  */
 public class CarRentalSystemDemo {
     public static void run() {
@@ -38,5 +39,11 @@ public class CarRentalSystemDemo {
         } else {
             System.out.println("No available cars found for the given criteria.");
         }
+
+        // The Camry is now taken for these dates but still free later on
+        System.out.println("Camrys free for the same dates: "
+                + rentalSystem.searchCars("Toyota", "Camry", startDate, endDate).size());
+        System.out.println("Camrys free a week later: "
+                + rentalSystem.searchCars("Toyota", "Camry", startDate.plusDays(7), endDate.plusDays(7)).size());
     }
 }

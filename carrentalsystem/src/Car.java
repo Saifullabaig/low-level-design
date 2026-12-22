@@ -1,9 +1,8 @@
 /**
  * A rentable car, keyed by its licence plate in {@link RentalSystem}.
  *
- * <p>The {@code available} flag is a coarse "currently reserved" marker set by
- * {@link RentalSystem#makeReservation} and cleared by {@link RentalSystem#cancelReservation}.
- * It is not date-aware; date overlap is checked separately against existing reservations.
+ * <p>Immutable. A car does not know whether it is free: that depends on the dates, so
+ * {@link RentalSystem} works it out from the reservations.
  */
 public class Car {
     private final String make;
@@ -11,7 +10,6 @@ public class Car {
     private final int year;
     private final String licensePlate;
     private final double rentalPricePerDay;
-    private boolean available;
 
     public Car(String make, String model, int year, String licensePlate, double rentalPricePerDay){
         this.make = make;
@@ -19,7 +17,6 @@ public class Car {
         this.year = year;
         this.licensePlate = licensePlate;
         this.rentalPricePerDay = rentalPricePerDay;
-        this.available = true;
     }
     public double getRentalPricePerDay() {
         return rentalPricePerDay;
@@ -35,13 +32,5 @@ public class Car {
 
     public String getModel() {
         return model;
-    }
-
-    public boolean isAvailable() {
-        return available;
-    }
-
-    public void setAvailable(boolean available) {
-        this.available = available;
     }
 }

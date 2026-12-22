@@ -39,23 +39,24 @@ public class RentalSystem {
         cars.remove(car.getLicensePlate());
     }
     /**
-     * Finds cars matching make and model (case-insensitive) that are currently available.
+     * Finds cars matching make and model (case-insensitive) that have no reservation
+     * overlapping the requested dates.
      *
-     * <p>NOTE: {@code startDate} and {@code endDate} are ignored. Search filters on the
-     * {@link Car#isAvailable()} flag, so a car reserved for any period is hidden from every
-     * search, and a car that is free today is shown even if it is booked for the requested
-     * dates. {@link #makeReservation} still performs the real date-overlap check.
+     * <p>The result is a snapshot: another customer may reserve a car before the caller does,
+     * so {@link #makeReservation} checks again.
      *
      * @param make the car make
      * @param model the car model
-     * @param startDate requested start date (currently unused)
-     * @param endDate requested end date (currently unused)
+     * @param startDate first day of the rental
+     * @param endDate last day of the rental
      * @return matching cars, possibly empty
+     * @throws IllegalArgumentException if {@code endDate} is before {@code startDate}
      */
     public List<Car> searchCars(String make, String model, LocalDate startDate, LocalDate endDate){
+        requireValidRange(startDate, endDate);
         List<Car> availableCars = new ArrayList<>();
         for(Car car: cars.values()){
-            if(car.getMake().equalsIgnoreCase(make) && car.getModel().equalsIgnoreCase(model) && car.isAvailable()){
+            if(car.getMake().equalsIgnoreCase(make) && car.getModel().equalsIgnoreCase(model) && isCarAvailable(car, startDate, endDate)){
                 availableCars.add(car);
             }
         }
@@ -63,21 +64,26 @@ public class RentalSystem {
     }
     /**
      * Returns {@code false} if any existing reservation for {@code car} overlaps the requested
-     * range. Ranges that merely touch (one ends on the day the other starts) do not overlap.
+     * range. Both ends count, matching how {@link Reservation} charges, so a car due back on
+     * a given day can be rented again from the next day.
      */
     private boolean isCarAvailable(Car car, LocalDate startDate, LocalDate endDate){
         for(Reservation reservation: reservations.values()){
             if(reservation.getCar().equals(car)){
-                if(startDate.isBefore(reservation.getEndDate()) && endDate.isAfter(reservation.getStartDate())){
+                if(!startDate.isAfter(reservation.getEndDate()) && !endDate.isBefore(reservation.getStartDate())){
                     return false;
                 }
             }
         }
         return true;
     }
+    private static void requireValidRange(LocalDate startDate, LocalDate endDate){
+        if(endDate.isBefore(startDate)){
+            throw new IllegalArgumentException("End date must not be before start date.");
+        }
+    }
     /**
-     * Reserves {@code car} for the given dates if no existing reservation overlaps them, and
-     * marks the car unavailable.
+     * Reserves {@code car} for the given dates if no existing reservation overlaps them.
      *
      * @param customer the renter
      * @param car the car to reserve
@@ -85,31 +91,27 @@ public class RentalSystem {
      * @param endDate last day of the rental
      * @return the new reservation, or {@code null} if the car is already booked for an
      *         overlapping period
+     * @throws IllegalArgumentException if {@code endDate} is before {@code startDate}
      */
     public synchronized Reservation makeReservation(Customer customer, Car car, LocalDate startDate, LocalDate endDate) {
+        requireValidRange(startDate, endDate);
         if (isCarAvailable(car, startDate, endDate)) {
             String reservationId = generateReservationId();
             Reservation reservation = new Reservation(reservationId, customer, car, startDate, endDate);
             reservations.put(reservationId, reservation);
-            car.setAvailable(false);
             return reservation;
         }
         return null;
     }
 
     /**
-     * Removes a reservation and marks its car available again. Unknown IDs are ignored.
-     *
-     * <p>NOTE: the car is marked available even if it still has other, non-overlapping
-     * reservations, because {@code available} is a single flag rather than per-date state.
+     * Removes a reservation, which frees its dates and leaves the car's other reservations
+     * in place. Unknown IDs are ignored.
      *
      * @param reservationId the reservation to cancel
      */
     public synchronized void cancelReservation(String reservationId) {
-        Reservation reservation = reservations.remove(reservationId);
-        if (reservation != null) {
-            reservation.getCar().setAvailable(true);
-        }
+        reservations.remove(reservationId);
     }
 
     /**
